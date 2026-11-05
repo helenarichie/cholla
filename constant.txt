@@ -4,32 +4,34 @@
 
 ################################################
 # number of grid cells in the x dimension
-nx=128
+nx=512
 # number of grid cells in the y dimension
-ny=128
+ny=512
 # number of grid cells in the z dimension
-nz=128
+nz=512
 # final output time
 tout=60000
 # time interval for output
-outstep=50
+# outstep=50
+# n_hydro=20
+outstep=100
 n_hydro=20
 # name of initial conditions
 init=Constant
 # domain properties
-xmin=0.0
-ymin=0.0
-zmin=0.0
-xlen=10.0
-ylen=10.0
-zlen=10.0
+xmin=-10.0
+ymin=-10.0
+zmin=-10.0
+xlen=20.0
+ylen=20.0
+zlen=20.0
 # type of boundary conditions
-xl_bcnd=1
-xu_bcnd=1
-yl_bcnd=1
-yu_bcnd=1
-zl_bcnd=1
-zu_bcnd=1
+xl_bcnd=3
+xu_bcnd=3
+yl_bcnd=3
+yu_bcnd=3
+zl_bcnd=3
+zu_bcnd=3
 # path to output directory
 outdir=./hdf5/raw/
 

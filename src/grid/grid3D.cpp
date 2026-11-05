@@ -550,6 +550,21 @@ Real Grid3D::Update_Hydro_Grid(std::function<void(Grid3D &)> &feedback_callback,
   C.HeIII_density = &C.host[H.n_cells * grid_enum::HeIII_density];
   C.e_density     = &C.host[H.n_cells * grid_enum::e_density];
 #endif
+int x_off, y_off, z_off;
+
+    // set x, y, & z offsets of local CPU volume to pass to GPU
+    // so global position on the grid is known
+    x_off = y_off = z_off = 0;
+  #ifdef MPI_CHOLLA
+    x_off = nx_local_start;
+    y_off = ny_local_start;
+    z_off = nz_local_start;
+  #endif
+
+if ((H.t < 30e3) || (H.t > 50e3)) {
+  Inject_Wind(C.device, H.nx, H.ny, H.nz, H.n_ghost, H.n_fields, H.dt, gama, 
+              H.dx, H.dy, H.dz, x_off, y_off, z_off, H.xbound, H.ybound, H.zbound);
+}
 
 #ifdef COOLING_GRACKLE
   Cool.fields.density       = C.density;
@@ -563,21 +578,6 @@ Real Grid3D::Update_Hydro_Grid(std::function<void(Grid3D &)> &feedback_callback,
   #ifdef GRACKLE_METALS
   Cool.fields.metal_density = &C.host[H.n_cells * grid_enum::metal_density];
   #endif
-
-  int x_off, y_off, z_off;
-
-    // set x, y, & z offsets of local CPU volume to pass to GPU
-    // so global position on the grid is known
-    x_off = y_off = z_off = 0;
-  #ifdef MPI_CHOLLA
-    x_off = nx_local_start;
-    y_off = ny_local_start;
-    z_off = nz_local_start;
-  #endif
-  if ((H.t < 30e3) || (H.t > 50e3)) {
-    Inject_Wind(C.device, H.nx, H.ny, H.nz, H.n_ghost, H.n_fields, H.dt, gama, 
-                H.dx, H.dy, H.dz, x_off, y_off, z_off, H.xbound, H.ybound, H.zbound);
-  }
 
   #ifdef CPU_TIME
   double cur_grackle_timing = Get_Time();
