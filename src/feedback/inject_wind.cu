@@ -52,24 +52,13 @@ __global__ void Wind_Injection_Kernel(Real *dev_conserved, int nx, int ny, int n
     // for disk components, calculate polar r
     Real r = sqrt(x_pos * x_pos + y_pos * y_pos + z_pos * z_pos);
 
-    // printf("r %f, x_pos %f, y_pos %f, z_pos %f, id_x %d, id_y %d, id_z %d, first %f, second %f, dx %f \n", r, x_pos, y_pos, z_pos, id_x, id_y, id_z, (x_off + id_x - n_ghost + 0.5), dx + xbound, dx);
-
     Real mdot = 2.98e5; // M_sun / kyr / kpc^3 (10 M_sun/yr in a 0.2 kpc radius spehre)
-    Real edot = 7.43e-2; // SFR * alpha * Edot_sn = 5 * 1 * 3e41 erg/s (over a 0.2 kpc radius sphere) (eq. 6 of Thompson & Heckman 2024)
-    Real pdot = mdot * 1.446e-3;  // mdot/volume * v_infty, v_infty - 1414 km/s
-
-    Real kinetic_energy = 1/2 * mdot * pow(1.446e-3, 2);
+    Real edot = 0.1486; // SFR * alpha * Edot_sn = 10 * 1 * 3e41 erg/s (over a 0.2 kpc radius sphere) (eq. 6 of Thompson & Heckman 2024)
 
     // if position is within the cluster scale radius
     if (r < 0.2) {
         dev_conserved[id + n_cells * grid_enum::density] += dt * mdot;
         dev_conserved[id + n_cells * grid_enum::Energy] += dt * edot;
-        // printf("we're winding ! \n");
-        // dev_conserved[id + n_cells * grid_enum::momentum_x] += dt * pdot * x_pos / r;
-        // dev_conserved[id + n_cells * grid_enum::momentum_y] += dt * pdot * y_pos / r;
-        // dev_conserved[id + n_cells * grid_enum::momentum_z] += dt * pdot * z_pos / r;
-        // update kinetic energy from wind velocity
-        dev_conserved[id + n_cells * grid_enum::Energy] += dt * kinetic_energy;
     }
   }
 }
