@@ -561,10 +561,14 @@ int x_off, y_off, z_off;
     z_off = nz_local_start;
   #endif
 
+Real sfr = 0.0;
 if ((H.t < 30e3) || (H.t > 50e3)) {
-  Inject_Wind(C.device, H.nx, H.ny, H.nz, H.n_ghost, H.n_fields, H.dt, gama, 
-              H.dx, H.dy, H.dz, x_off, y_off, z_off, H.xbound, H.ybound, H.zbound);
+  sfr = 5.0e3;
+} else {
+  sfr = 0.5e3;
 }
+  Inject_Wind(C.device, H.nx, H.ny, H.nz, H.n_ghost, H.n_fields, H.dt, gama, 
+              H.dx, H.dy, H.dz, x_off, y_off, z_off, H.xbound, H.ybound, H.zbound, sfr);
 
 #ifdef COOLING_GRACKLE
   Cool.fields.density       = C.density;
