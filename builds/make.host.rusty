@@ -1,0 +1,22 @@
+#-- Compiler and flags for different build type
+CXX               = mpicxx
+CXXFLAGS_DEBUG    = -g -O0 -std=c++17
+CXXFLAGS_OPTIMIZE = -Ofast -std=c++17
+GPUFLAGS_OPTIMIZE = -g -O3 -std=c++17 -rdc=true
+# A100
+# CUDA_ARCH         = sm_80
+# H100
+# CUDA_ARCH         = sm_90
+# H200
+CUDA_ARCH         = sm_90a
+OMP_NUM_THREADS   = 16
+
+#-- Library
+GCC_ROOT	:= $(GCC_ROOT)
+CUDA_ROOT       := $(CUDA_ROOT)
+HDF5_ROOT       := $(HDF5_ROOT)
+MPI_ROOT 	:= $(OPENMPI_ROOT)
+# GOOGLETEST_ROOT := ${GOOGLETEST_ROOT}
+
+#-- MPI calls accept GPU buffers (requires GPU-aware MPI)
+MPI_GPU = -DMPI_GPU
