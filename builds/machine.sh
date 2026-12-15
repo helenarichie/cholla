@@ -23,8 +23,11 @@ case $FQDN in
   *c3po* )
     echo "c3po"
     exit 0 ;;
-  *rusty*)
+  *rusty* )
     echo "rusty"
+    exit 0 ;;
+  *ccalin064* )
+    echo "ccalin064"
     exit 0 ;;
 *crusher* | *frontier* )
     echo "frontier"
