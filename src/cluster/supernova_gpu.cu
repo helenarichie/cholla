@@ -307,16 +307,23 @@ __global__ void Calc_Flag_Kernel(Real *cluster_array, Real *omega_array, bool *f
   // Check if it is time for this cluster to be active
   // SF_cl/20000 < t < SF_cl/20000 + 40000
   Real total_SF = cluster_array[5 * tid + 1];
-  Real mass_inferred_time, period_mass_formed;
-  if ((time >= burst_duration) && (time < burst_duration + quiescent_duration)) {
-    period_mass_formed = total_SF - SFR_burst * burst_duration;
-    mass_inferred_time = burst_duration + period_mass_formed / SFR_current;
-  } else if (time >= burst_duration + quiescent_duration) {
-    period_mass_formed = total_SF - (SFR_burst * burst_duration + SFR_quiescent * quiescent_duration);
-    mass_inferred_time = burst_duration + quiescent_duration + period_mass_formed / SFR_current;
-  }
+  Real cluster_formation_time;
 
-  Real convert_time = (((time - mass_inferred_time) * 1e3) - 1e4) * 1e-5;
+  Real m_burst_end = SFR_burst * burst_duration;
+  Real m_quiescent_end = m_burst_end + SFR_quiescent * quiescent_duration;
+
+  if (total_SF < m_burst_end) {
+    // clusters formed during the first burst
+    cluster_formation_time = total_SF / SFR_burst;
+  } else if (total_SF < m_quiescent_end) {
+    // clusters formed during the quiescent period
+    cluster_formation_time = burst_duration + (total_SF - m_burst_end) / SFR_quiescent;
+  } else {
+    // clusters formed during the second burst
+    cluster_formation_time = burst_duration + quiescent_duration + (total_SF - m_quiescent_end) / SFR_burst;
+  }
+  
+  Real convert_time = (((time - cluster_formation_time) * 1e3) - 1e4) * 1e-5;
   int table_index   = __double2int_rd(convert_time);
   // int table_index = (int)floor(convert_time);
 
@@ -326,7 +333,7 @@ __global__ void Calc_Flag_Kernel(Real *cluster_array, Real *omega_array, bool *f
   }
   // SB99 table goes up to 9e7 yr = 9e4 kyr (code time)
   // but we'll cut off at 80 Myr
-  if (time > mass_inferred_time + 8e4) {
+  if (time > cluster_formation_time + 8e4) {
     flag_array[tid] = false;
     return;
   }
