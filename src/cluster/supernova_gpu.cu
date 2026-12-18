@@ -154,7 +154,7 @@ __device__ Real Supernova_Helper(Real *hydro_dev, Real pos_x, Real pos_y, Real p
     }
     weight = count / 8000.0;
   #endif  // SUPERD
-  }       // endif
+  }  // endif
 
   // Add values to hydro_dev
   atomicAdd(&hydro_dev[gidx], weight * density);
@@ -309,7 +309,7 @@ __global__ void Calc_Flag_Kernel(Real *cluster_array, Real *omega_array, bool *f
   Real total_SF = cluster_array[5 * tid + 1];
   Real cluster_formation_time;
 
-  Real m_burst_end = SFR_burst * burst_duration;
+  Real m_burst_end     = SFR_burst * burst_duration;
   Real m_quiescent_end = m_burst_end + SFR_quiescent * quiescent_duration;
 
   if (total_SF < m_burst_end) {
@@ -322,7 +322,7 @@ __global__ void Calc_Flag_Kernel(Real *cluster_array, Real *omega_array, bool *f
     // clusters formed during the second burst
     cluster_formation_time = burst_duration + quiescent_duration + (total_SF - m_quiescent_end) / SFR_burst;
   }
-  
+
   Real convert_time = (((time - cluster_formation_time) * 1e3) - 1e4) * 1e-5;
   int table_index   = __double2int_rd(convert_time);
   // int table_index = (int)floor(convert_time);

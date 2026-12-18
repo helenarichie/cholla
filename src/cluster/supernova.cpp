@@ -97,9 +97,9 @@ void Supernova::Initialize(Grid3D G, struct Parameters *P)
 
   Header H = G.H;
 
-  R_cl               = P->supernova_rcl;
-  SFR_burst          = 5000.0;
-  SFR_quiescent      = 500.0;
+  R_cl          = P->supernova_rcl;
+  SFR_burst     = 5000.0;
+  SFR_quiescent = 500.0;
   // SFR_current        = SFR_burst;
   burst_duration     = 30e3;
   quiescent_duration = 20e3;
@@ -180,11 +180,11 @@ Real Supernova::Update_Grid(Grid3D G, Real old_dti_local)
 C_cfl/old_dti;
   */
 
-Real new_SFR = SFR_at_time(G.H.t);
-if (new_SFR != SFR_current) {
-  SFR_current = new_SFR;
-  chprintf("t = %f Myr: SFR set to %f (M_sun/yr)\n", G.H.t / 1e3, SFR_current / 1e3);
-}
+  Real new_SFR = SFR_at_time(G.H.t);
+  if (new_SFR != SFR_current) {
+    SFR_current = new_SFR;
+    chprintf("t = %f Myr: SFR set to %f (M_sun/yr)\n", G.H.t / 1e3, SFR_current / 1e3);
+  }
 
   // Return dti
   Real old_dt = G.H.dt;
@@ -229,6 +229,5 @@ void Supernova::Print_Tracker(Grid3D G)
   chprintf("\n");
   */
 }
-
 
 #endif  // SUPERNOVA
