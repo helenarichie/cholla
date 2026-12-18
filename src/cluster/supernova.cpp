@@ -65,6 +65,14 @@ int n_fields;
 int n_ghost;
 int supernova_e;
 
+// SFR (M_sun/kyr) in effect at time t (kyr)
+static Real SFR_at_time(Real t)
+{
+  if (t < burst_duration) return SFR_burst;
+  if (t < burst_duration + quiescent_duration) return SFR_quiescent;
+  return SFR_burst;
+}
+
 void Test(Header H);
 void Initialize(Grid3D G);
 Real Update_Grid(Grid3D G, Real old_dti);
@@ -89,13 +97,15 @@ void Supernova::Initialize(Grid3D G, struct Parameters *P)
 
   Header H = G.H;
 
-  R_cl               = P->supernova_rcl;
-  SFR_burst          = 5000.0;
-  SFR_quiescent      = 500.0;
-  SFR_current        = SFR_burst;
+  R_cl          = P->supernova_rcl;
+  SFR_burst     = 5000.0;
+  SFR_quiescent = 500.0;
+  // SFR_current        = SFR_burst;
   burst_duration     = 30e3;
   quiescent_duration = 20e3;
-  chprintf("Initial SFR: %f (M_sun/yr)\n", SFR_current / 1000);
+  SFR_current        = SFR_at_time(G.H.t);
+  // chprintf("Initial SFR: %f (M_sun/yr)\n", SFR_current / 1000);
+  chprintf("Initial SFR at t = %f Myr: %f (M_sun/yr)\n", G.H.t / 1e3, SFR_current / 1e3);
   supernova_e = P->supernova_e;
 
   dx = H.dx;
@@ -170,12 +180,10 @@ Real Supernova::Update_Grid(Grid3D G, Real old_dti_local)
 C_cfl/old_dti;
   */
 
-  if (G.H.t == burst_duration) {
-    SFR_current = SFR_quiescent;
-    chprintf("Burst period ended at %f Myr. SFR set to %f (M_sun/yr)\n", G.H.t / 1e3, SFR_current / 1e3);
-  } else if (G.H.t == burst_duration + quiescent_duration) {
-    SFR_current = SFR_burst;
-    chprintf("Quiescent period ended at %f Myr. SFR set to %f (M_sun/yr)\n", G.H.t / 1e3, SFR_current / 1e3);
+  Real new_SFR = SFR_at_time(G.H.t);
+  if (new_SFR != SFR_current) {
+    SFR_current = new_SFR;
+    chprintf("t = %f Myr: SFR set to %f (M_sun/yr)\n", G.H.t / 1e3, SFR_current / 1e3);
   }
 
   // Return dti
